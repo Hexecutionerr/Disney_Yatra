@@ -1,0 +1,1009 @@
+====================================================================
+DISNEY YATRA — PROJECT LEARNING NOTES (BEGINNER-FRIENDLY GUIDE)
+====================================================================
+
+This file is your study companion while we build Disney Yatra step
+by step. Every time we move to a new phase, come back here to
+connect the code you write to the bigger picture.
+
+
+--------------------------------------------------------------------
+1. HOW THE ARCHITECTURE WORKS (THE BIG PICTURE)
+--------------------------------------------------------------------
+
+Disney Yatra uses a 3-layer full-stack architecture (MERN):
+
+  [ Browser / React UI ]  <--- HTTP JSON --->  [ Node + Express API ]  <--->  [ MongoDB ]
+         (client/)                                   (server/)                (Database)
+
+Think of it like a restaurant:
+  - React Frontend = The dining room & menu (what the user sees and clicks).
+  - Express Backend = The waiter & kitchen rules (checks your request,
+                      verifies who you are, runs business logic, calculates
+                      prices safely).
+  - MongoDB Database = The pantry / storage room (safely stores users,
+                       packages, bookings, reviews, and inquiries).
+
+Important rule: The React frontend NEVER talks directly to MongoDB.
+It always sends HTTP requests (GET, POST, PUT, PATCH, DELETE) to the
+Express API. That keeps database credentials and business rules safe
+on the server.
+
+
+--------------------------------------------------------------------
+2. WHY EACH TECHNOLOGY IS SELECTED
+--------------------------------------------------------------------
+
+- React.js:
+  Lets us break the UI into reusable components (like PackageCard,
+  Navbar, StarRating) and update the screen smoothly without full
+  page reloads.
+
+- Vite:
+  A very fast modern build tool and dev server for React. It starts
+  instantly and replaces older, slower setups like Create React App.
+
+- Tailwind CSS:
+  A utility-first CSS framework. Instead of jumping between many CSS
+  files, we style components directly with clean classes (flex, grid,
+  padding, colors, responsive breakpoints like md: and lg:).
+
+- Node.js + Express.js:
+  Lets us write our backend in JavaScript (same language as React!).
+  Express makes it simple to create REST API routes, parse JSON, and
+  plug in middleware for auth and error handling.
+
+- MongoDB + Mongoose:
+  MongoDB stores data as flexible JSON-like documents that match
+  JavaScript objects naturally. Mongoose adds structure on top:
+  schemas, data types, validation rules, and easy `.populate()` for
+  related documents.
+
+- bcrypt:
+  A password-hashing library. We NEVER store plain-text passwords in
+  the database. bcrypt turns "MyPass123" into a one-way scrambled
+  hash so even if someone reads the database, passwords stay safe.
+
+- JWT (JSON Web Token):
+  A digitally signed "ID badge" given to a user after logging in.
+  The frontend sends this token in the `Authorization: Bearer <token>`
+  header on protected requests. The server verifies the signature to
+  know who is making the request — without storing sessions in memory.
+
+- Postman:
+  A tool for testing backend APIs directly before (and while) building
+  the frontend. If an API fails in Postman, you know it's a backend
+  bug; if it works in Postman, any issue is likely in React.
+
+
+--------------------------------------------------------------------
+3. KEY CONCEPTS YOU SHOULD LEARN AS WE BUILD
+--------------------------------------------------------------------
+
+JavaScript & Async Fundamentals:
+  - Arrow functions, destructuring, spread operator, array methods
+    (.map, .filter, .find)
+  - Promises and async / await with try / catch error handling
+  - ES Modules (import / export) vs CommonJS (require / module.exports)
+
+Backend & REST API Concepts:
+  - How HTTP works: methods (GET, POST, PUT, PATCH, DELETE) and
+    status codes (200, 201, 400, 401, 403, 404, 409, 500)
+  - Express middleware (functions that run BEFORE the controller,
+    such as checking JWT or checking admin role)
+  - Request data sources: req.body, req.params, req.query, req.headers
+  - Environment variables (.env) and why secrets stay out of Git
+  - Password hashing with bcrypt (hash vs compare)
+  - Signing and verifying JWTs
+
+Database Concepts (MongoDB + Mongoose):
+  - Collections vs Documents (similar to Tables vs Rows in SQL)
+  - Schema definitions, required fields, enums, and timestamps
+  - ObjectId references & `.populate()` to join related data
+  - Embedded subdocuments (like itinerary inside a package)
+  - Indexes and why unique indexes prevent duplicates
+  - Basic Mongoose aggregation (calculating averageRating & reviewCount)
+
+Frontend Concepts (React):
+  - Components, props, and state (useState)
+  - Side effects & fetching data on load (useEffect)
+  - Client-side routing with React Router (Link, useParams, useNavigate)
+  - Controlled forms (input value tied to React state)
+  - Context API (sharing logged-in user state across the app)
+  - Axios interceptors (automatically attaching the JWT token)
+  - Loading states, error messages, and empty states
+
+Security Habits:
+  - Never trust prices sent from the frontend (recalculate on server!)
+  - Never return password hashes in API responses
+  - Always check both Authentication ("who are you?") and Authorization
+    ("are you allowed to do this?").
+
+
+--------------------------------------------------------------------
+4. PURPOSE OF EACH PLANNED MODULE
+--------------------------------------------------------------------
+
+BACKEND (server/):
+  - config/db.js          Connects Node.js to MongoDB using Mongoose.
+  - models/               Defines schemas & validations for User,
+                          Package, Booking, Review, and Inquiry.
+  - controllers/          Contains the actual business logic for each
+                          API endpoint (reads request, talks to DB,
+                          sends JSON response).
+  - routes/               Maps URL paths (like GET /api/packages) to
+                          the right middleware and controller.
+  - middleware/
+      authMiddleware.js   Checks the JWT token and attaches req.user.
+      roleMiddleware.js   Blocks non-admin users from admin endpoints.
+      errorMiddleware.js  Catches errors in one place and returns clean
+                          JSON instead of crashing the server.
+  - utils/
+      generateToken.js    Creates signed JWT tokens on login/register.
+      seed.js             Inserts sample packages & an admin account
+                          so you can test easily during development.
+  - server.js             Main entry point that starts Express and
+                          wires up routes and middleware.
+
+FRONTEND (client/):
+  - api/axios.js          Central Axios setup pointing to the backend
+                          API URL and automatically sending the JWT.
+  - context/AuthContext   Remembers who is logged in across all pages
+                          and provides login(), register(), logout().
+  - components/           Small reusable building blocks (Navbar,
+                          Footer, PackageCard, FilterBar, StarRating,
+                          ProtectedRoute, AdminRoute).
+  - pages/                Full screens corresponding to URLs (Home,
+                          Packages, PackageDetail, BookingPage,
+                          MyBookings, Profile, Contact, Login, etc.).
+  - pages/admin/          Separate protected screens for managing
+                          packages, bookings, users, and inquiries.
+
+
+--------------------------------------------------------------------
+5. HOW WE WILL WORK TOGETHER
+--------------------------------------------------------------------
+
+1. One phase at a time — we never dump the whole app at once.
+2. Test every backend endpoint in Postman before connecting React.
+3. Understand the "why" behind each file before moving forward.
+4. Keep commits small and descriptive if you use Git.
+
+====================================================================
+End of Phase 1 Learning Notes
+====================================================================
+
+
+====================================================================
+PHASE 2 LEARNING NOTES: BACKEND SETUP & DATABASE CONNECTION
+====================================================================
+
+--------------------------------------------------------------------
+1. DEPENDENCIES INSTALLED (server/package.json)
+--------------------------------------------------------------------
+
+Production Dependencies (needed when the app actually runs):
+  - express:
+    The web framework for Node.js. It handles routing (URLs like
+    /api/health), parsing JSON request bodies, and running middleware.
+  - mongoose:
+    An ODM (Object Data Modeling) library for MongoDB. It connects
+    our server to MongoDB Atlas and lets us define schemas, validate
+    data, and query documents cleanly with JavaScript.
+  - dotenv:
+    Reads variables from the secret `server/.env` file and loads
+    them into `process.env` so our code can use settings like
+    PORT and MONGO_URI without hardcoding them.
+  - cors:
+    Enables Cross-Origin Resource Sharing. During development, React
+    runs on http://localhost:5173 while Express runs on
+    http://localhost:5000. Without CORS, the browser blocks requests
+    between different ports for security.
+
+Development Dependencies (only needed while coding locally):
+  - nodemon:
+    Watches your backend files and automatically restarts the Express
+    server whenever you save a change. (Used by `npm run dev`.)
+
+
+--------------------------------------------------------------------
+2. EVERY FILE CREATED IN PHASE 2 & ITS RESPONSIBILITY
+--------------------------------------------------------------------
+
+  - .gitignore (root):
+    Tells Git which files/folders to ignore (like node_modules/ and
+    .env) so huge packages and private passwords never get pushed to
+    GitHub.
+
+  - server/package.json:
+    Describes the backend project, sets `"type": "module"` (so we can
+    use modern `import`/`export`), lists dependencies, and defines
+    scripts (`npm start` and `npm run dev`).
+
+  - server/.env.example:
+    A safe template showing which environment variables the project
+    needs, with placeholder values instead of real secrets. You copy
+    this file to `server/.env` and fill in your real Atlas URI.
+
+  - server/config/db.js:
+    Connects Node.js to MongoDB Atlas using `mongoose.connect()`.
+    Checks that `MONGO_URI` exists first and prints the connected
+    host when successful.
+
+  - server/middleware/errorMiddleware.js:
+    Contains two important middleware functions:
+      1) `notFound`: Runs when no route matches the URL and creates
+         a 404 error.
+      2) `errorHandler`: Catches all errors in one place and sends a
+         consistent JSON response (`{ success: false, message }`).
+         It also translates common Mongoose errors (CastError,
+         ValidationError, duplicate key 11000) into friendly messages.
+
+  - server/routes/healthRoutes.js:
+    Defines `GET /api/health`. Returns a 200 JSON response confirming
+    the API is running and showing Mongoose's live database state
+    (`connected`, `connecting`, `disconnected`, etc.).
+
+  - server/server.js:
+    The main entry point. It loads `.env`, creates the Express app,
+    registers middleware (`cors`, `express.json`), mounts routes,
+    attaches error handlers at the end, connects to MongoDB Atlas,
+    and starts listening on `PORT`.
+
+
+--------------------------------------------------------------------
+3. THE EXPRESS REQUEST-RESPONSE LIFECYCLE
+--------------------------------------------------------------------
+
+When someone calls `GET http://localhost:5000/api/health`, this exact
+sequence happens:
+
+  1. Request arrives at Express (`app`).
+  2. `cors()` checks if the requesting origin is allowed.
+  3. `express.json()` parses any JSON body into `req.body`.
+  4. Express matches the URL prefix `/api/health` and forwards the
+     request to `healthRoutes`.
+  5. The route handler builds a JSON object and calls:
+       res.status(200).json({ success: true, ... })
+  6. The JSON response travels back to the client (Postman/browser).
+
+If someone calls an unknown URL like `GET /api/unknown`:
+  - No route matches, so Express falls through to `notFound`.
+  - `notFound` calls `next(error)` with statusCode 404.
+  - Express jumps straight to `errorHandler(err, req, res, next)`.
+  - `errorHandler` sends `{ success: false, message: "Route not found..." }`.
+
+Order matters! Error-handling middleware MUST be registered AFTER
+all routes.
+
+
+--------------------------------------------------------------------
+4. HOW MONGODB ATLAS CONNECTS TO EXPRESS
+--------------------------------------------------------------------
+
+1. You create a free cluster on MongoDB Atlas (in the cloud).
+2. Atlas gives you a connection string (`mongodb+srv://...`).
+3. You put that string inside `server/.env` as `MONGO_URI`.
+4. When `server.js` runs `startServer()`:
+     - `dotenv.config()` loads `MONGO_URI` into `process.env.MONGO_URI`.
+     - `await connectDB()` calls `mongoose.connect(mongoUri)`.
+     - Only AFTER MongoDB connects does `app.listen(PORT)` start
+       accepting HTTP requests.
+5. If the connection fails (wrong password, IP not allowlisted, or
+   missing `MONGO_URI`), the error is logged clearly and the server
+   exits instead of running in a broken state.
+
+
+--------------------------------------------------------------------
+5. ENVIRONMENT VARIABLES & WHY CREDENTIALS MUST STAY PRIVATE
+--------------------------------------------------------------------
+
+Your `MONGO_URI` contains your database username and password.
+Later, `.env` will also hold your `JWT_SECRET` (and eventually
+Razorpay/Cloudinary keys).
+
+- NEVER hardcode passwords or secrets inside `.js` files.
+- NEVER commit `.env` to Git/GitHub (`.gitignore` protects it).
+- ALWAYS share `.env.example` with fake placeholders so others know
+  what variables they need to configure on their own machine.
+
+
+--------------------------------------------------------------------
+6. CONCEPTS TO MASTER BEFORE PHASE 3 (AUTH SYSTEM)
+--------------------------------------------------------------------
+
+- Difference between `devDependencies` and `dependencies`
+- How `async`/`await` + `try`/`catch` prevents silent failures
+- How Express middleware chains work (`req`, `res`, `next`)
+- HTTP status codes: 200, 400, 404, 409, 500
+- How to test endpoints using Postman (GET request + inspecting JSON)
+
+====================================================================
+End of Phase 2 Learning Notes
+====================================================================
+
+
+====================================================================
+PHASE 3 LEARNING NOTES: AUTHENTICATION SYSTEM (JWT + BCRYPT)
+====================================================================
+
+--------------------------------------------------------------------
+1. USER MODEL (server/models/User.js)
+--------------------------------------------------------------------
+
+The User schema defines what every user document looks like in
+MongoDB's `users` collection:
+  - name:     Required, trimmed, 2–60 characters.
+  - email:    Required, unique, lowercase, validated by regex.
+  - password: Required, min 6 chars, `select: false` so Mongoose
+              hides it from query results by default.
+  - phone:    Optional, max 20 chars.
+  - role:     Enum ["customer", "admin"], defaults to "customer".
+  - timestamps: Automatically adds `createdAt` and `updatedAt`.
+
+Two extra helpers live on the schema:
+  - `pre("save")` hook: Runs automatically before saving a user.
+    If the password was created or changed, it hashes it with bcrypt.
+  - `comparePassword(candidate)`: Safely compares a plain-text login
+    password against the stored bcrypt hash.
+  - `toJSON()`: Strips `password` if a User document is ever sent
+    directly as JSON.
+
+
+--------------------------------------------------------------------
+2. REGISTRATION WORKFLOW (POST /api/auth/register)
+--------------------------------------------------------------------
+
+  1. Client sends `{ name, email, password, phone }`.
+  2. Controller checks required fields, name length, email format,
+     and minimum password length (returns 400 if invalid).
+  3. Controller checks if `email` already exists in MongoDB
+     (returns 409 Conflict if duplicate).
+  4. Controller creates the user with `role: "customer"` HARDCODED.
+     Even if an attacker sends `"role": "admin"` in the JSON body,
+     it is completely ignored!
+  5. Mongoose's `pre("save")` hook hashes the password with bcrypt.
+  6. Server signs a JWT token containing `{ userId, role }`.
+  7. Server returns `201 Created` with `{ token, user }` (no password).
+
+
+--------------------------------------------------------------------
+3. LOGIN WORKFLOW (POST /api/auth/login)
+--------------------------------------------------------------------
+
+  1. Client sends `{ email, password }`.
+  2. Controller validates email format and required fields.
+  3. Controller queries `User.findOne({ email }).select("+password")`
+     (we explicitly ask for password only here so we can verify it).
+  4. `user.comparePassword(password)` checks the password against the
+     stored bcrypt hash.
+  5. If user doesn't exist OR password doesn't match, server returns
+     a generic `401 Invalid email or password` (prevents attackers
+     from guessing which emails are registered).
+  6. On success, server signs a fresh JWT and returns `200 OK` with
+     `{ token, user }` (never including the password hash).
+
+
+--------------------------------------------------------------------
+4. PASSWORD HASHING & BCRYPT
+--------------------------------------------------------------------
+
+Encryption is two-way (can be decrypted with a key).
+Hashing is ONE-WAY (cannot be reversed).
+
+bcrypt adds a random "salt" before hashing and repeats the math many
+times (`saltRounds = 10`). So even if two users pick the exact same
+password, their stored hashes look completely different!
+
+  - `bcrypt.hash("MyPass123", 10)` -> "$2b$10$..." (stored in DB)
+  - `bcrypt.compare("MyPass123", hash)` -> true / false (during login)
+
+
+--------------------------------------------------------------------
+5. JWT STRUCTURE & VERIFICATION
+--------------------------------------------------------------------
+
+A JSON Web Token (JWT) looks like: `HEADER.PAYLOAD.SIGNATURE`
+
+  - Header:    Token type ("JWT") and signing algorithm (HS256).
+  - Payload:   Claims we put inside: `{ userId, role, iat, exp }`.
+               NOTE: The payload is Base64-encoded, NOT encrypted!
+               Never put passwords or secrets inside a JWT.
+  - Signature: Created using `JWT_SECRET` from `.env`. If someone
+               changes `role` from "customer" to "admin" inside the
+               token, the signature won't match and `jwt.verify()`
+               rejects it immediately!
+
+
+--------------------------------------------------------------------
+6. AUTHENTICATION VS. AUTHORIZATION
+--------------------------------------------------------------------
+
+  - Authentication ("Who are you?"):
+    Handled by `protect` middleware (`authMiddleware.js`).
+    Checks the `Authorization: Bearer <token>` header, verifies the
+    JWT, loads the user from MongoDB, and attaches `req.user`.
+    Failure returns `401 Unauthorized`.
+
+  - Authorization ("Are you allowed to do this?"):
+    Handled by `authorizeRoles(...roles)` (`roleMiddleware.js`).
+    Checks if `req.user.role` is inside the allowed list (e.g.,
+    `"admin"`). Failure returns `403 Forbidden`.
+
+
+--------------------------------------------------------------------
+7. MIDDLEWARE EXECUTION FLOW (PROTECTED ROUTES)
+--------------------------------------------------------------------
+
+Example: `GET /api/auth/me`
+  Request (with Bearer token)
+    -> cors()
+    -> express.json()
+    -> protect (verifies JWT, loads user, sets req.user)
+    -> getMe controller (returns req.user)
+    -> 200 JSON Response
+
+Example (future Admin route in Phase 4): `POST /api/packages`
+  Request
+    -> protect (sets req.user)
+    -> authorizeRoles("admin") (blocks customers with 403)
+    -> createPackage controller
+
+If ANY middleware passes an error to `next(error)`, Express skips the
+remaining route handlers and jumps straight to `errorHandler`.
+
+
+--------------------------------------------------------------------
+8. SECURITY CONSIDERATIONS CHECKLIST
+--------------------------------------------------------------------
+
+  [x] Never store plain-text passwords (bcrypt pre-save hook).
+  [x] Never return password hashes (`select: false` + `toJSON` + formatter).
+  [x] Never trust `role` from client during registration or profile update.
+  [x] Never hardcode `JWT_SECRET` (loaded from `.env`).
+  [x] Return generic error on failed login ("Invalid email or password").
+  [x] Verify user still exists in DB on every protected request.
+  [x] Always set token expiration (`JWT_EXPIRES_IN=7d`).
+
+
+--------------------------------------------------------------------
+9. CONCEPTS TO UNDERSTAND BEFORE PHASE 4
+--------------------------------------------------------------------
+
+  - Mongoose `pre("save")` hooks and instance methods
+  - Why `select: false` protects sensitive fields
+  - How `Authorization: Bearer <token>` headers work in Postman
+  - Difference between `401 Unauthorized` and `403 Forbidden`
+  - Why changing `PATCH /api/auth/me` must whitelist allowed fields
+
+====================================================================
+End of Phase 3 Learning Notes
+====================================================================
+
+
+====================================================================
+PHASE 4 LEARNING NOTES: CORE BACKEND APIs
+====================================================================
+
+--------------------------------------------------------------------
+1. PACKAGE CRUD & CATALOG FEATURES
+--------------------------------------------------------------------
+
+  - Public browsing (`GET /api/packages`) supports:
+      * Search (`?search=kerala`) across title, destination, country
+      * Filters (`?category=Family&minPrice=10000&maxPrice=30000&maxDays=7`)
+      * Featured (`?featured=true`) for the Home page
+      * Sorting (`?sort=price_asc | price_desc | rating_desc | newest`)
+      * Pagination (`?page=1&limit=9`) using `.skip()` and `.limit()`
+  - Detail lookup (`GET /api/packages/:slug`) accepts either a clean
+    URL slug (`emerald-kerala-backwaters`) or a MongoDB ObjectId.
+  - Admin CRUD (`POST`, `PUT`, `DELETE`) is locked behind:
+      `protect` + `authorizeRoles("admin")`.
+  - Safe deletion: If any booking references a package, `DELETE`
+    returns `409 Conflict` so historical bookings never break. Admins
+    can hide it from the catalog by setting `isActive: false`.
+
+
+--------------------------------------------------------------------
+2. BOOKING LIFECYCLE & PAY-LATER WORKFLOW
+--------------------------------------------------------------------
+
+  1. Customer selects a package, future `travelDate`, and
+     `travelersCount`, then calls `POST /api/bookings`.
+  2. Server validates the package is active and
+     `travelersCount <= maxGroupSize`.
+  3. Server calculates `totalPrice` from MongoDB's `pricePerPerson`
+     and saves a unique `bookingCode` (e.g., `DY-2027-482193`).
+  4. New booking starts as:
+       bookingStatus: "pending"
+       paymentStatus: "pending"
+  5. Admin reviews bookings in `/api/admin/bookings` and updates
+     status via `PATCH /api/admin/bookings/:id/status`:
+       pending -> confirmed (approved) -> completed (trip finished)
+       OR pending / confirmed -> cancelled
+  6. Customer can view (`GET /api/bookings/my`) and cancel their own
+     pending/confirmed bookings (`PATCH /api/bookings/:id/cancel`).
+
+
+--------------------------------------------------------------------
+3. WHY PRICE SNAPSHOTS MATTER
+--------------------------------------------------------------------
+
+Never trust a `totalPrice` sent from the browser — a user can open
+DevTools and change ₹18,999 to ₹1!
+
+Also, suppose a customer books Kerala at ₹18,999 today, and next
+month the admin raises the package price to ₹24,999.
+Because we store:
+  - `pricePerPersonSnapshot: 18999`
+  - `totalPrice: 37998` (for 2 travelers)
+the customer's past booking remains 100% accurate forever.
+
+
+--------------------------------------------------------------------
+4. REVIEWS & AUTOMATIC RATING CALCULATION
+--------------------------------------------------------------------
+
+  - Eligibility rule: A user can only submit a review (`POST /api/reviews`)
+    if they have a booking for that package with
+    `bookingStatus: "completed"`.
+  - Duplicate prevention: Compound unique index `{ user: 1, package: 1 }`
+    guarantees one review per user per package.
+  - Moderation: Authors can edit/delete their own reviews; Admins can
+    delete any inappropriate review.
+  - Auto rating recalculation (`utils/recalculateRating.js`):
+    Whenever a review is created, edited, or deleted, we run a
+    MongoDB aggregation pipeline:
+      1) `$match` all reviews for that package
+      2) `$group` to compute `$avg` rating and `$sum` count
+      3) Update `Package.averageRating` (rounded to 1 decimal) and
+         `Package.reviewCount`.
+
+
+--------------------------------------------------------------------
+5. INQUIRY WORKFLOW
+--------------------------------------------------------------------
+
+  - Anyone (guest or logged-in user) can submit `POST /api/inquiries`.
+  - `optionalProtect` middleware attaches `user` if a valid JWT was
+    sent, but lets guests submit freely with `user: null`.
+  - Admin views inquiries via `GET /api/admin/inquiries` (with
+    optional `?status=new`) and updates status:
+      new -> in_progress -> resolved
+
+
+--------------------------------------------------------------------
+6. ADMIN DASHBOARD STATISTICS & MONGODB AGGREGATION
+--------------------------------------------------------------------
+
+`GET /api/admin/stats` uses `Promise.all()` to run independent
+queries in parallel (much faster than awaiting one by one):
+  - `countDocuments()` for total packages, bookings, pending bookings,
+    users, and new inquiries.
+  - `$match` + `$group` aggregation summing `totalPrice` for
+    `confirmed` and `completed` bookings (`confirmedRevenue`).
+  - `$group` aggregation by `$bookingStatus` to return exact counts
+    for `pending`, `confirmed`, `cancelled`, and `completed`.
+
+
+--------------------------------------------------------------------
+7. OWNERSHIP CHECKS VS. ROLE AUTHORIZATION
+--------------------------------------------------------------------
+
+  - Role check (`authorizeRoles("admin")`): "Are you an admin?"
+  - Ownership check (inside controller): "Does THIS booking/review
+    belong to YOU?"
+    Example: `booking.user.toString() === req.user._id.toString()`
+    If neither owner nor admin, return `403 Forbidden`.
+
+
+--------------------------------------------------------------------
+8. CONCEPTS TO MASTER BEFORE PHASE 5 (FRONTEND)
+--------------------------------------------------------------------
+
+  - URL slugs vs. MongoDB ObjectIds
+  - Regex search escaping (prevents regex errors/injection)
+  - `Promise.all()` for parallel DB queries
+  - `.populate("field", "selectedFields")` to join references
+  - MongoDB aggregation stages: `$match`, `$group`, `$avg`, `$sum`
+  - Compound unique indexes (`{ user: 1, package: 1 }`)
+
+====================================================================
+End of Phase 4 Learning Notes
+====================================================================
+
+
+====================================================================
+PHASE 4 CORRECTIONS: REVIEW MODERATION & STATUS TRANSITIONS
+====================================================================
+
+--------------------------------------------------------------------
+1. REVIEW MODERATION WORKFLOW
+--------------------------------------------------------------------
+
+To protect travelers from spam or inappropriate posts, reviews now
+follow a moderation workflow:
+
+  status values: "pending" (default) | "approved" | "rejected"
+
+  - When a customer with a COMPLETED booking submits a review
+    (`POST /api/reviews`), it starts as `status: "pending"`.
+  - When a customer edits their review (`PUT /api/reviews/:id`), it
+    resets back to `status: "pending"` so edits are re-reviewed.
+  - Public endpoint `GET /api/reviews/package/:packageId` returns
+    ONLY `status: "approved"` reviews.
+  - `recalculatePackageRating()` aggregates ONLY `status: "approved"`
+    reviews so pending/rejected reviews never distort ratings.
+  - Admins list reviews via `GET /api/admin/reviews?status=pending`
+    and approve/reject them via `PATCH /api/admin/reviews/:id/status`.
+
+
+--------------------------------------------------------------------
+2. BOOKING STATUS TRANSITION STATE MACHINE
+--------------------------------------------------------------------
+
+Instead of letting any status jump to any other status, we enforce
+explicit allowed transitions inside `adminController.js`:
+
+  pending   -> confirmed, cancelled
+  confirmed -> completed, cancelled
+  completed -> (none — terminal state)
+  cancelled -> (none — terminal state)
+
+Why? Without transition rules, someone could accidentally move a
+`cancelled` or `completed` booking back to `pending`. Invalid
+transitions return `400 Bad Request` with a clear error message.
+
+`paymentStatus` (`pending`, `paid`, `refunded`) is validated
+separately so admins can track manual payments independently until
+a real payment gateway (Razorpay test mode) is added later.
+
+====================================================================
+End of Phase 4 Corrections Notes
+====================================================================
+
+
+====================================================================
+PHASE 5 LEARNING NOTES: FRONTEND SETUP & BRANDING (REACT + VITE)
+====================================================================
+
+--------------------------------------------------------------------
+1. REACT + VITE ARCHITECTURE
+--------------------------------------------------------------------
+
+Vite is our modern build tool and dev server. It starts in milliseconds
+during development (`npm run dev` on http://localhost:5173) and bundles
+optimized HTML/CSS/JS into `client/dist/` for production (`npm run build`).
+
+The React app mounts into `<div id="root"></div>` in `client/index.html`
+via `src/main.jsx`, which wraps `<App />` inside `<AuthProvider>` so
+authentication state is available everywhere.
+
+
+--------------------------------------------------------------------
+2. FOLDER STRUCTURE & WHY EACH FOLDER EXISTS
+--------------------------------------------------------------------
+
+  - src/assets/      Static editorial destination imagery & categories.
+  - src/components/  Reusable UI building blocks (Navbar, Footer,
+                     Button, Input, PackageCard, StateFeedback,
+                     AdminSidebar, AdminHeader).
+  - src/layouts/     Shared page shells: MainLayout (Navbar + Outlet
+                     + Footer) and AdminLayout (Sidebar + Header + Outlet).
+  - src/pages/       Full route screens (Home, Destinations, Packages,
+                     PackageDetails, Login, Register, Contact, NotFound)
+                     plus src/pages/admin/ for admin screens.
+  - src/routes/      Route guards (ProtectedRoute & AdminRoute).
+  - src/context/     Global AuthContext storing user, token, login,
+                     register, and logout.
+  - src/hooks/       Custom hooks (useAuth) for clean access to context.
+  - src/services/    Centralized Axios instance (api.js) + API helpers
+                     (authService.js, travelServices.js).
+  - src/utils/       Formatting helpers (formatINR, formatDate).
+
+
+--------------------------------------------------------------------
+3. COMPONENT-BASED DEVELOPMENT & DATA FLOW
+--------------------------------------------------------------------
+
+Instead of writing huge HTML pages, we compose small reusable pieces.
+For example, `PackageCard` receives a `pkg` prop and renders consistently
+on both the Home page and the Tour Packages page.
+
+Data flow in React:
+  User Action -> Event Handler -> Service (Axios) -> Backend API
+     -> Response updates React state (useState) -> UI re-renders!
+
+Always handle 3 UI states for every API call:
+  1) Loading  -> `<Loader />`
+  2) Error    -> `<ErrorState />` (never fake data if backend is offline!)
+  3) Empty    -> `<EmptyState />` (friendly message when 0 items exist)
+
+
+--------------------------------------------------------------------
+4. REACT ROUTER
+--------------------------------------------------------------------
+
+`react-router-dom` switches screens without full browser reloads (SPA):
+  - `<BrowserRouter>` wraps routes.
+  - Nested `<Route element={<MainLayout />}>` shares Navbar & Footer.
+  - `<Outlet />` renders the active child page inside the layout.
+  - Dynamic route `/packages/:slug` reads `slug` with `useParams()`.
+  - Query parameters (`/packages?search=Kerala&category=Family`) are
+    managed with `useSearchParams()` so filtered views are shareable!
+  - `<AdminRoute>` protects `/admin/*` from guests and non-admins.
+  - `path="*"` catches unknown URLs and shows `<NotFound />`.
+
+
+--------------------------------------------------------------------
+5. TAILWIND CSS & DESIGN TOKENS
+--------------------------------------------------------------------
+
+We configured Tailwind CSS v3 in `client/tailwind.config.js` with custom
+original brand tokens for Disney Yatra:
+  - ocean (#0B2B3C)  — primary brand color (trust, editorial depth)
+  - sunset (#D97706) — warm amber accent (buttons, badges, stars)
+  - coral (#E05A47)  — errors / destructive actions
+  - sand (#FAF8F5)   — warm cream canvas background
+  - Display font: Playfair Display | Body font: Plus Jakarta Sans
+
+
+--------------------------------------------------------------------
+6. AXIOS INTERCEPTORS & ENVIRONMENT VARIABLES
+--------------------------------------------------------------------
+
+`src/services/api.js` creates ONE shared Axios instance:
+  - `baseURL` reads `import.meta.env.VITE_API_BASE_URL` (set in
+    `client/.env`, documented in `client/.env.example`).
+  - Note: Vite ONLY exposes env variables prefixed with `VITE_`.
+    Never store private secrets (like `MONGO_URI` or `JWT_SECRET`) in
+    the frontend — frontend code is visible to every browser user!
+  - Request interceptor automatically attaches:
+      `Authorization: Bearer <token>` from `localStorage`.
+  - Response interceptor normalizes network/API errors and dispatches
+    a `dy:unauthorized` event on `401` so AuthContext clears stale tokens.
+
+
+--------------------------------------------------------------------
+7. CONTEXT API & AUTHENTICATION FLOW
+--------------------------------------------------------------------
+
+  1. User submits Login/Register form.
+  2. `useAuth().login()` calls `POST /api/auth/login`.
+  3. Server returns `{ token, user }`.
+  4. AuthContext saves `token` in `localStorage` and `user` in React state.
+  5. On page refresh, `AuthContext` automatically calls `GET /api/auth/me`
+     to rehydrate the logged-in user (or clears an expired token).
+  6. Navbar, Login/Register redirects, and AdminRoute react instantly
+     to `isAuthenticated` and `isAdmin`.
+
+
+--------------------------------------------------------------------
+8. CONCEPTS TO MASTER FOR INTERVIEWS
+--------------------------------------------------------------------
+
+  - Why Vite env variables require the `VITE_` prefix
+  - How Axios interceptors avoid repeating auth headers in every call
+  - Difference between `localStorage` token storage and React state
+  - How nested routes and `<Outlet />` work in React Router v6
+  - Why frontend route guards (`AdminRoute`) are for UX, while backend
+    middleware (`authorizeRoles("admin")`) is what actually enforces security
+  - Controlled form inputs (`value` + `onChange`)
+
+====================================================================
+End of Phase 5 Learning Notes
+====================================================================
+
+
+====================================================================
+PHASE 6 LEARNING NOTES: COMPLETE CUSTOMER WORKFLOWS
+====================================================================
+
+--------------------------------------------------------------------
+1. BOOKING REQUEST LIFECYCLE (FRONTEND -> BACKEND)
+--------------------------------------------------------------------
+
+  1. Customer visits `/packages/:slug` and fills `<BookingForm />`.
+  2. Client validates future date, travelersCount (<= maxGroupSize),
+     and contact info — disabling the button while submitting to
+     prevent accidental duplicate bookings.
+  3. Frontend sends `POST /api/bookings` WITHOUT sending `totalPrice`
+     or `pricePerPerson`.
+  4. Backend verifies JWT, loads the real package price from MongoDB,
+     snapshots `pricePerPersonSnapshot`, computes `totalPrice`, creates
+     a unique `bookingCode`, and saves `bookingStatus: "pending"`.
+  5. Frontend displays the SERVER-returned `bookingCode` and
+     `totalPrice` and links the customer straight to `/my-bookings`.
+
+
+--------------------------------------------------------------------
+2. WHY NEVER TRUST FRONTEND PRICES
+--------------------------------------------------------------------
+
+The "Estimated Total" shown in `<BookingForm />` is ONLY for user
+convenience. Because anyone can edit JavaScript or intercept HTTP
+requests in the browser, the backend ignores any price sent by the
+client and recalculates everything from MongoDB.
+
+
+--------------------------------------------------------------------
+3. MY BOOKINGS & OWNERSHIP (`/my-bookings`)
+--------------------------------------------------------------------
+
+  - Protected by `<ProtectedRoute>` (redirects guests to `/login`).
+  - Fetches `GET /api/bookings/my` using the attached JWT Bearer token.
+  - Clicking "Details" calls `GET /api/bookings/:id` — backend checks
+    ownership (`booking.user === req.user._id` or admin).
+  - The "Cancel" button is shown ONLY when `bookingStatus` is
+    `pending` or `confirmed`, asks for confirmation first, calls
+    `PATCH /api/bookings/:id/cancel`, and refreshes the list.
+
+
+--------------------------------------------------------------------
+4. PROFILE UPDATE FLOW (`/profile`)
+--------------------------------------------------------------------
+
+  - Displays name, email (read-only), phone, and role badge (read-only).
+  - Submitting calls `AuthContext.updateProfile()`, which calls
+    `PATCH /api/auth/me` with ONLY `{ name, phone }`.
+  - On success, `AuthContext` updates `user` immediately so the
+    Navbar and Profile page stay in sync without a full page reload.
+  - Customers can NEVER edit their `role` or `email` from the frontend
+    (and the backend also ignores disallowed fields).
+
+
+--------------------------------------------------------------------
+5. REVIEW ELIGIBILITY & MODERATION
+--------------------------------------------------------------------
+
+  - Public package page loads ONLY `status: "approved"` reviews via
+    `GET /api/reviews/package/:packageId`.
+  - Authenticated customers see `<ReviewSection />` where they can
+    pick 1–5 stars and submit `POST /api/reviews`.
+  - Backend enforces:
+      * Completed booking required (`403 Forbidden` otherwise)
+      * One review per user per package (`409 Conflict` on duplicate)
+      * New & edited reviews enter `status: "pending"` until an admin
+        approves them.
+  - Authors can edit (resets to pending) or delete their own reviews.
+
+
+--------------------------------------------------------------------
+6. JWT AUTH & ERROR HANDLING IN PROTECTED PAGES
+--------------------------------------------------------------------
+
+  - `ProtectedRoute` handles loading state while `AuthContext` calls
+    `GET /api/auth/me` on refresh.
+  - Expired/invalid tokens trigger `401` in Axios response interceptor,
+    clearing `localStorage` and emitting `dy:unauthorized` so the app
+    cleanly logs the user out and shows a helpful message on `/login`.
+
+
+--------------------------------------------------------------------
+7. CONCEPTS TO UNDERSTAND FOR INTERVIEWS
+--------------------------------------------------------------------
+
+  - Why you display an estimate client-side but trust only the
+    server-returned total
+  - How React Context keeps Profile updates synced across Navbar & pages
+  - How `location.state.from` redirects users back after logging in
+  - Preventing duplicate form submissions using `disabled={submitting}`
+  - Handling 401/403/409 gracefully with user-friendly feedback
+
+====================================================================
+End of Phase 6 Learning Notes
+====================================================================
+
+
+====================================================================
+PHASE 7 LEARNING NOTES: FULL ADMIN DASHBOARD & MANAGEMENT
+====================================================================
+
+--------------------------------------------------------------------
+1. ADMIN DASHBOARD ARCHITECTURE
+--------------------------------------------------------------------
+
+All `/admin/*` pages share `<AdminLayout />` (`AdminSidebar` +
+`AdminHeader` + `<Outlet />`) and are wrapped in `<AdminRoute>`.
+  - `<AdminRoute>` checks `isAuthenticated` and `isAdmin` for UX.
+  - Real security lives on the Express backend via
+    `router.use(protect, authorizeRoles("admin"))`.
+
+`AdminDashboard.jsx` uses `Promise.all()` to fetch stats, recent
+bookings, and recent inquiries in parallel from live endpoints:
+  - `GET /api/admin/stats` (counts, confirmedRevenue, status counts)
+  - `GET /api/admin/bookings?limit=5`
+  - `GET /api/admin/inquiries?limit=5`
+
+
+--------------------------------------------------------------------
+2. MANAGEMENT MODULES BUILT
+--------------------------------------------------------------------
+
+  - `/admin/packages` (ManagePackages.jsx):
+    Full CRUD (create, edit, activate/deactivate toggle, safe delete
+    handling `409 Conflict` when bookings reference a package), search,
+    and pagination.
+
+  - `/admin/bookings` (ManageBookings.jsx):
+    Status filter, search, booking details modal with price snapshots,
+    separate `paymentStatus` control, and booking status transitions
+    matching backend `ALLOWED_BOOKING_TRANSITIONS`:
+      pending -> confirmed | cancelled
+      confirmed -> completed | cancelled
+      completed / cancelled -> terminal
+
+  - `/admin/reviews` (ManageReviews.jsx):
+    Moderation queue tabs (`pending`, `approved`, `rejected`, all),
+    Approve / Reject actions via `PATCH /api/admin/reviews/:id/status`
+    (which recalculates Package averageRating & reviewCount), and
+    delete with confirmation.
+
+  - `/admin/inquiries` (ManageInquiries.jsx):
+    Filter by `new`, `in_progress`, `resolved`, search, full message
+    modal, and live status dropdown.
+
+  - `/admin/users` (ManageUsers.jsx):
+    Read-only paginated directory displaying name, email, phone, role,
+    and join date. Password hashes are never returned by the backend
+    or displayed in the UI.
+
+
+--------------------------------------------------------------------
+3. INTERVIEW CONCEPTS TO REVIEW
+--------------------------------------------------------------------
+
+  - Why `AdminRoute` alone is NOT security (backend middleware is!)
+  - Parallel data fetching with `Promise.all()`
+  - Keeping frontend transition dropdowns aligned with backend state
+    machine validation (defense in depth)
+  - Why soft-deleting (`isActive: false`) preserves booking history
+  - Why read-only user directories avoid accidental privilege issues
+
+====================================================================
+End of Phase 7 Learning Notes
+====================================================================
+
+
+====================================================================
+PHASE 8 LEARNING NOTES: POLISH, PERFORMANCE & DEPLOYMENT PREP
+====================================================================
+
+--------------------------------------------------------------------
+1. CODE SPLITTING WITH REACT.LAZY & SUSPENSE
+--------------------------------------------------------------------
+
+Before Phase 8, every customer and admin page was bundled into one
+large JS file (~693 kB). By wrapping routes in `React.lazy(() => import(...))`
+and `<Suspense fallback={<PageLoader />}>`, Vite splits each route into
+its own small chunk that downloads ONLY when a user visits that page!
+
+
+--------------------------------------------------------------------
+2. IDEMPOTENT SEED SCRIPT (server/utils/seed.js)
+--------------------------------------------------------------------
+
+"Idempotent" means running `npm run seed` 1 time or 10 times produces
+the same clean database state without duplicates or deletions:
+  - Checks `Package.exists({ slug })` before inserting.
+  - Creates an initial admin ONLY if `ADMIN_EMAIL` & `ADMIN_PASSWORD`
+    are set in `server/.env` (never hardcodes passwords!).
+  - Uses the existing `User` model so bcrypt hashing runs automatically.
+
+
+--------------------------------------------------------------------
+3. PRODUCTION HARDENING & DEPLOYMENT
+--------------------------------------------------------------------
+
+  - `server/server.js`: Supports comma-separated CORS origins in
+    `CLIENT_URL` (e.g., local + Vercel URL) and caps JSON body size
+    at `1mb`.
+  - `client/vercel.json`: Adds SPA rewrite fallback so refreshing
+    deep links like `/packages/...` or `/admin/bookings` serves
+    `index.html` instead of a 404.
+  - Documentation added: root `README.md`, `docs/DEPLOYMENT_GUIDE.md`,
+    and `docs/INTERVIEW_PREPARATION.md`.
+
+====================================================================
+End of Phase 8 Learning Notes — Project Complete!
+====================================================================
